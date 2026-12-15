@@ -3,6 +3,8 @@
 A [BepInEx](https://github.com/BepInEx/BepInEx) mod for **R.E.P.O.**: new carts in the shop (TALL, LONG and BIG BOII C.A.R.T.,
 MOBILE GRAVE) and a choice of the starting cart.
 
+![The four carts in the shop: TALL, BIG BOII, LONG and MOBILE GRAVE](screenshots/carts-in-shop.png)
+
 The player-facing description is in [thunderstore/README.md](thunderstore/README.md).
 
 ## Building
