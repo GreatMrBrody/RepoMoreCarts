@@ -2,6 +2,8 @@
 
 More room for loot. BetterCarts adds four carts to the shop and lets you choose the cart the team starts a run with.
 
+![The four carts in the shop: TALL, BIG BOII, LONG and MOBILE GRAVE](https://raw.githubusercontent.com/GreatMrBrody/RepoMoreCarts/main/screenshots/carts-in-shop.png)
+
 ## Carts
 
 | Cart | What it is | Price |
