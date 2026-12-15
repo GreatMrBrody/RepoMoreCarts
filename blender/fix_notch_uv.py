@@ -1,6 +1,6 @@
 """Side faces of the front/back notches (the V cut in the raised rim) must all show metal.
 
-symmetrize_rim.py / fix_extruded_uv.py pick cushion ("inner") or metal ("outer") by whether a wall faces the cart centre;
+symmetrize_rim.py picks cushion ("inner") or metal ("outer") by whether a wall faces the cart centre;
 the notch sides face sideways, so the choice flipped between left and right. This gives every notch side face that has
 cushion UVs the UVs of its mirrored twin when that one has metal UVs (mirrored per vertex).
 

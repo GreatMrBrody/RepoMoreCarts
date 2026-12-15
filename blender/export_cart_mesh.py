@@ -1,10 +1,10 @@
-"""Export one mesh object of a cart .blend (made by GameAssets/tools/build_blend.py) back into the game's local mesh space.
+"""Export one mesh object of a cart .blend (imported from the game with a separate Unity-to-Blender script, not included) back into the game's local mesh space.
 
 usage:
   blender --background <cart.blend> --python export_cart_mesh.py -- <object name> <scene.json> <part path> <out .bcmesh>
 
   object name  e.g. "Item Cart Medium/Cart Mesh"
-  scene.json   the extract.py output the .blend was built from (holds the part's Unity world matrix)
+  scene.json   the scene description the .blend was imported from (holds the part's Unity world matrix)
   part path    the part's "path" in scene.json, e.g. "/Item Cart Medium/Cart Mesh"
 
 The .blend holds the part in Blender world space: blender = C * W * local, where W is the part's Unity matrix
@@ -40,7 +40,7 @@ if bpy.context.object and bpy.context.object.mode != "OBJECT":
     bpy.ops.object.mode_set(mode="OBJECT")
 depsgraph = bpy.context.evaluated_depsgraph_get()
 me = ob.evaluated_get(depsgraph).to_mesh()          # modifiers applied
-me.transform(ob.matrix_world)                       # object transform, if the user moved the object
+me.transform(ob.matrix_world)                       # object transform, in case the object was moved
 uv_layer = me.uv_layers.active
 if uv_layer is None:
     raise SystemExit("mesh has no UV map")

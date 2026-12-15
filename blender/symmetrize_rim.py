@@ -1,13 +1,14 @@
-"""Make the user-made (extruded) upper rim of the cart body mirror-symmetric: game left := mirror of game right.
+"""Make the hand-made (extruded) upper rim of the cart body mirror-symmetric: game left := mirror of game right.
 
 usage: blender --background <cart.blend> --python symmetrize_rim.py -- <object name> <out .blend|-> [--master right|left]
 
 - New rim vertices = vertices above Blender z 0.575 (the game mesh ends at 0.561, the raised rim is at 0.59-0.64).
-  The game mesh is all triangles; the walls the user extruded are quads (their bottoms are the old rim at z 0.315).
+  The game mesh is all triangles; the extruded walls are quads (their bottoms are the old rim at z 0.315).
 - Unity x = -Blender x. Master "right" = game right (Unity +x, Blender x < 0); the other side is moved onto its mirror.
 - Then faces touching the moved vertices are compared with the mirrored master faces; where two triangles of the slave side
   use the other diagonal of their quad, that edge is rotated.
-- Finally the extruded wall quads get UVs again (same projection as GameAssets/tools/fix_extruded_uv.py).
+- Finally the extruded wall quads get UVs again (each quad projected onto its wall plane into a fixed
+  atlas region: metal outside, padding inside).
 '-' as output = dry run (report only)."""
 import bpy, bmesh, sys
 from mathutils import Vector
@@ -112,7 +113,7 @@ for f in touch:
                 bmesh.ops.reverse_faces(bm, faces=[f]); flipped += 1
 print("faces flipped to match their twin:", flipped)
 
-# UVs of the extruded wall quads (constant texel scale, same regions as fix_extruded_uv.py)
+# UVs of the extruded wall quads (constant texel scale, fixed atlas regions)
 REGIONS = {"outer": (0.755, 0.318, 0.965, 0.388), "inner": (0.080, 0.396, 0.497, 0.496)}
 quads = [f for f in bm.faces if len(f.verts) == 4 and abs(f.normal.z) < 0.6]
 centre = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)

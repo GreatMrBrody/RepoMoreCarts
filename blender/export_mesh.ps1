@@ -5,7 +5,8 @@
 # Save the .blend files in Blender first: the script reads the files on disk.
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$blender = 'C:\Data\Blender\blender.exe'
+# Blender: env BLENDER, else the default install path below
+$blender = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Data\Blender\blender.exe' }
 $scene = "$here\cart_medium_scene.json"
 $exports = @(
     @('TallCart.blend', 'Item Cart Medium/Cart Mesh', 'TallCartBody.bcmesh'),

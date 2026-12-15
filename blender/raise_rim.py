@@ -3,7 +3,7 @@ by <dz> (the rim ring and the bevel edge below it), so the walls get taller and 
 
 usage: blender --background <cart.blend> --python raise_rim.py -- <dz m> <z min> <reference .blend with the game mesh> <out .blend>
 
-The reference (e.g. longCart-puvodni.blend) gives the game's vertices to keep in place (top of the back panel, z 0.561)."""
+The reference (e.g. a .blend with the unmodified game cart) gives the game's vertices to keep in place (top of the back panel, z 0.561)."""
 import bpy, sys
 
 argv = sys.argv[sys.argv.index("--") + 1:]

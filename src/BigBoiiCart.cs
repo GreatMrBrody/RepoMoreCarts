@@ -9,7 +9,7 @@ namespace BetterCarts
     /// BigBoiiCartBody.bcmesh + BigBoiiCartCables.bcmesh from blender/bigBoiiCart.blend).
     /// Colliders: raised like TALL (<see cref="TallCart.RaiseWalls"/>), then moved / stretched like LONG (<see cref="LongCart.Lengthen"/>).
     ///
-    /// Surface: the one the user set in Blender (Principled BSDF of bigBoiiCart.blend, exported by blender/export_material.py
+    /// Surface: the one set in Blender (Principled BSDF of bigBoiiCart.blend, exported by blender/export_material.py
     /// to BigBoiiCartShiny.material). The game material (Standard shader) is cloned and gets _Metallic and _Glossiness
     /// (smoothness); the albedo is a runtime copy of the game's with the white padding recoloured gold (<see cref="GoldPadding"/>).
     /// PhysGrabCart later takes an instance of this material (cartMesh.material) and only changes its emission colour.
