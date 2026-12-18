@@ -13,6 +13,14 @@ from mathutils import Vector
 
 COLLECTION_NAME = "Grave Decor"
 Z0 = 0.403
+ATLAS_SIZE = 512
+
+
+def px_rect_to_uv(rect, size=ATLAS_SIZE, inset=3):
+    """Convert a top-left-origin pixel rectangle to inset Blender UV bounds."""
+    x0, y0, x1, y1 = rect
+    x0 += inset; y0 += inset; x1 -= inset; y1 -= inset
+    return (x0/size, 1-y1/size, x1/size, 1-y0/size)
 
 
 def args():
@@ -83,17 +91,20 @@ def box_mesh(name, center, dims, coll, mat, bevel=0.003):
     index = {v: i for i, v in enumerate(bm.verts)}
     faces = [[index[v] for v in f.verts] for f in bm.faces]
     bm.free()
-    return mesh_obj(name, verts, faces, coll, mat, uv_rect=(0.0, 0.0, 160/256, 1.0))
+    return mesh_obj(name, verts, faces, coll, mat, uv_rect=px_rect_to_uv((0,0,384,512)))
 
 
 def headstone(coll, mat):
-    # 10-segment arch extruded in Y; broad faces carry lettering, perimeter is plain stone.
-    xmid, zbase, width, radius = -.0205, Z0, .26, .115
-    yfront, yback = -.398, -.354
-    outline=[(xmid-width/2,zbase),(xmid+width/2,zbase),(xmid+width/2,zbase+.115)]
-    for i in range(1,11):
-        a=math.pi*i/10
-        outline.append((xmid+radius*math.cos(a),zbase+.115+radius*math.sin(a)))
+    # Shallow, factory-integrated relief contained by the cart's front wall.
+    # The shoulders and arch match the silhouette baked into the front atlas.
+    xmid, xleft, xright = -.0205, -.350, .309
+    shoulder, zbase, radius = .270, -.115, .140
+    yfront, yback = -.402, -.390
+    outline=[(xleft,zbase),(xright,zbase),(xright,shoulder),(xmid+radius,shoulder)]
+    for i in range(1,17):
+        a=math.pi*i/16
+        outline.append((xmid+radius*math.cos(a),shoulder+radius*math.sin(a)))
+    outline.append((xleft,shoulder))
     n=len(outline); verts=[]
     verts += [(x,yfront,z) for x,z in outline]
     verts += [(x,yback,z) for x,z in outline]
@@ -104,8 +115,8 @@ def headstone(coll, mat):
     obj=bpy.data.objects.new("GraveDecor_Headstone",me); coll.objects.link(obj); me.materials.append(mat)
     uv=me.uv_layers.new(name="UVMap")
     for p in me.polygons:
-        # wide faces use lettering tile; all perimeter faces use clean stone tile.
-        rect=(0,0,128/256,1) if p.index < 2 else (128/256,0,192/256,128/256)
+        # Front uses the large engraved tile; back and perimeter use plain stone.
+        rect=px_rect_to_uv((0,0,384,512)) if p.index == 0 else px_rect_to_uv((384,64,512,256))
         u0,v0,u1,v1=rect
         coords=[me.vertices[me.loops[li].vertex_index].co for li in p.loop_indices]
         ax=max(range(3),key=lambda q:abs(p.normal[q]))
@@ -115,8 +126,11 @@ def headstone(coll, mat):
         for li in p.loop_indices:
             c=me.vertices[me.loops[li].vertex_index].co
             u=(c[dims[0]]-lo[0])/sp[0]; v=(c[dims[1]]-lo[1])/sp[1]
-            if p.index==1: u=1-u
             uv.data[li].uv=(u0+u*(u1-u0),v0+v*(v1-v0))
+    bevel = obj.modifiers.new("GraveDecor_StoneBevel", "BEVEL")
+    bevel.width = 0.003
+    bevel.segments = 1
+    bevel.limit_method = 'ANGLE'
     return obj
 
 
@@ -139,7 +153,7 @@ def lathe(name, x, y, zbase, radius, height, coll, mat, sides=10, drip=False):
             faces.append((a,b,b+sides,a+sides))
     faces.append(tuple(range((len(levels)-1)*sides, len(levels)*sides)))
     faces.append(tuple(reversed(range(sides))))
-    return mesh_obj(name, verts, faces, coll, mat, uv_rect=(192/256,0,1,128/256), projection=True)
+    return mesh_obj(name, verts, faces, coll, mat, uv_rect=px_rect_to_uv((384,256,512,512)), projection=True)
 
 
 def flame(name, x, y, z, coll, mat):
@@ -198,7 +212,7 @@ def main():
         # A visible charcoal wick, mapped only to the dark atlas tile.
         wicks.append(lathe("GraveDecor_Candles",x,y,Z0+h-.006,.0025,.010,coll,wax,6,False))
     candle_parts=candles+wicks
-    candle_uvs=[(192/256,0,1,128/256)]*len(candles)+[(128/256,128/256,192/256,192/256)]*len(wicks)
+    candle_uvs=[px_rect_to_uv((384,256,512,512))]*len(candles)+[px_rect_to_uv((384,0,448,64))]*len(wicks)
     candles=[combine_objects("GraveDecor_Candles",candle_parts,coll,wax,part_uv_rects=candle_uvs)]
     flames=[flame("FlameA",.326,-.354,Z0+.075,coll,flame_mat),
             flame("FlameB",.346,-.367,Z0+.110,coll,flame_mat),
@@ -206,12 +220,10 @@ def main():
     flames=[combine_objects("GraveDecor_Flames",flames,coll,flame_mat)]
     # Separate dark wicks in the candles object (same atlas/material, near-black atlas fallback).
     # The tiny charcoal pins are geometry and share the candle material.
-    # Web occupies only the opposite front corner, outside the opening.
-    # A two-sided diagonal sheet draped across the far front corner.
-    x0,x1=-.402,-.345; z0,z1=.405,.588
-    y0,y1=-.382,-.344
-    webverts=[(x0,y0,z0),(x1,y1,z0),(x1,y1,z1),(x0,y0,z1),
-              (x0,y0+.001,z0),(x1,y1+.001,z0),(x1,y1+.001,z1),(x0,y0+.001,z1)]
+    # Two-sided web tucked between the panel edge and left cart frame,
+    # entirely beneath the rim and outside the engraved field.
+    webverts=[(-.349,-.397,.255),(-.349,-.397,.135),(-.367,-.391,.135),(-.367,-.391,.255),
+              (-.349,-.396,.255),(-.349,-.396,.135),(-.367,-.390,.135),(-.367,-.390,.255)]
     webfaces=[(0,1,2,3),(7,6,5,4)]
     web=mesh_obj("GraveDecor_Cobweb",webverts,webfaces,coll,webmat)
     # Transparent texture UV uses whole square; avoid smoothing and preserve cutout appearance.
