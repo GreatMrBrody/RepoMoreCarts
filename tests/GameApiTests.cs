@@ -122,6 +122,7 @@ namespace BetterCarts.Tests
             Assert.True(game.HasField("RoomVolumeCheck", "currentSize"));
             Assert.True(game.HasField("RoomVolumeCheck", "CheckPosition"));
             Assert.True(game.HasField("RoomVolume", "Extraction"));
+            Assert.True(game.HasField("ItemEquippable", "currentState"));   // MOBILE GRAVE candle light off in the inventory
         }
     }
 }

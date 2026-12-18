@@ -35,14 +35,22 @@ namespace BetterCarts
 
         protected override void Rebuild(Transform root)
         {
-            Paint(root);
+            var body = Paint(root);
+            try
+            {
+                Plugin.Log.LogInfo($"{Tag} {MobileGraveDecor.Attach(root, body)}");
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"{Tag} Decorations failed, the cart works without them: {e}");
+            }
             var box = MountBox(root);
             Plugin.Log.LogInfo($"{Tag} {AuditReferences(box, root)}");
             // the cart's own value screen (by the handle) also shows what the box holds: OrbBoxPatches
             root.gameObject.AddComponent<MobileGraveLink>().box = box.GetComponent<ItemValuableBox>();
         }
 
-        private void Paint(Transform root)
+        private Material Paint(Transform root)
         {
             var renderer = BodyFilter(root).GetComponent<MeshRenderer>();
             if (renderer == null || renderer.sharedMaterial == null)
@@ -56,6 +64,7 @@ namespace BetterCarts
             material.SetFloat("_Glossiness", HalloweenPalette.Glossiness);
             renderer.sharedMaterial = material;
             Plugin.Log.LogInfo($"{Tag} Material '{material.name}' (shader {material.shader.name}) Halloween paint from '{mainTex.name}'");
+            return material;
         }
 
         private Transform MountBox(Transform root)

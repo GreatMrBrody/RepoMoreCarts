@@ -1,4 +1,5 @@
-"""Render the Pocket C.A.R.T. (MOBILE GRAVE base) with a replacement body albedo: two views side by side.
+"""Render the Pocket C.A.R.T. (MOBILE GRAVE base) with a replacement body albedo: three views side by side
+(front-left, front, back), with a dark stand-in for the orb box lid. Decorations already in the .blend are rendered too.
 
 usage: blender --background <CartSmall.blend> --python render_pocket_preview.py -- <albedo .png> <out .png>
 
@@ -22,7 +23,20 @@ for img in bpy.data.images:
         img.reload()
 
 scene = bpy.context.scene
-objs = [o for o in scene.objects if o.type == "MESH" and o.visible_get()]
+
+# stand-in for the orb box lid (the Hauler box is not part of CartSmall.blend): dark plate in the opening, Blender axes
+lid_mesh = bpy.data.meshes.new("Lid Placeholder")
+x0, x1, y0, y1, z = -0.333, 0.292, -0.329, 0.328, 0.424
+lid_mesh.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
+lid = bpy.data.objects.new("Lid Placeholder", lid_mesh)
+lid_mat = bpy.data.materials.new("Lid Placeholder")
+lid_mat.diffuse_color = (0.05, 0.05, 0.06, 1)
+lid_mat.use_nodes = True
+lid_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.04, 0.04, 0.05, 1)
+lid_mesh.materials.append(lid_mat)
+scene.collection.objects.link(lid)
+
+objs =[o for o in scene.objects if o.type == "MESH" and o.visible_get()]
 pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -47,7 +61,8 @@ scene.render.resolution_x, scene.render.resolution_y = 900, 700
 scene.view_settings.view_transform = "Standard"
 
 parts = []
-for i, d in enumerate([Vector((1.2, -1.6, 1.1)), Vector((-1.2, 1.6, 1.1))]):
+VIEWS = [Vector((1.2, -1.6, 1.1)), Vector((-0.25, -1.8, 0.7)), Vector((-1.2, 1.6, 1.1))]   # front-left, front, back
+for i, d in enumerate(VIEWS):
     d = d.normalized() * size * 1.35
     cam.location = ctr + d
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
@@ -57,14 +72,16 @@ for i, d in enumerate([Vector((1.2, -1.6, 1.1)), Vector((-1.2, 1.6, 1.1))]):
     parts.append(path)
 
 # side by side
-a, b = (bpy.data.images.load(p) for p in parts)
-w, h = a.size
-combo = bpy.data.images.new("combo", w * 2, h)
 import numpy as np
-pa = np.empty(w * h * 4, np.float32); a.pixels.foreach_get(pa)
-pb = np.empty(w * h * 4, np.float32); b.pixels.foreach_get(pb)
-px = np.concatenate([pa.reshape(h, w, 4), pb.reshape(h, w, 4)], axis=1)
-combo.pixels.foreach_set(px.ravel())
+imgs = [bpy.data.images.load(p) for p in parts]
+w, h = imgs[0].size
+rows = []
+for im in imgs:
+    a = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(a)
+    rows.append(a.reshape(h, w, 4))
+combo = bpy.data.images.new("combo", w * len(imgs), h)
+combo.pixels.foreach_set(np.concatenate(rows, axis=1).ravel())
 combo.filepath_raw = out
 combo.file_format = "PNG"
 combo.save()
