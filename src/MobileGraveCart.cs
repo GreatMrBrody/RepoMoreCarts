@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace BetterCarts
 {
     /// <summary>
-    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), painted yellow (<see cref="YellowPaint"/>),
+    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), painted in Halloween colours (<see cref="HalloweenPaint"/>),
     /// with a copy of the Hauler's valuable box ("Items/Item Vehicle Semiscooter" → "Mesh/Item Valuable Box": PhotonView,
     /// ItemValuableBox, RoomVolumeCheck, hatches, text screen, PhysGrabObjectComponentInsideBoxChecker) filling the
     /// cart's opening as its lid (hatch flush with the rim, the box's own value console hidden). Absorbing, the value, its RPCs
@@ -52,9 +52,10 @@ namespace BetterCarts
             var mainTex = material.GetTexture("_MainTex");
             if (mainTex == null)
                 throw new InvalidOperationException("'Cart Mesh' material has no _MainTex");
-            material.SetTexture("_MainTex", YellowPaint.Make(mainTex));
+            material.SetTexture("_MainTex", HalloweenPaint.Make(mainTex));
+            material.SetFloat("_Glossiness", HalloweenPalette.Glossiness);
             renderer.sharedMaterial = material;
-            Plugin.Log.LogInfo($"{Tag} Material '{material.name}' (shader {material.shader.name}) yellow from '{mainTex.name}'");
+            Plugin.Log.LogInfo($"{Tag} Material '{material.name}' (shader {material.shader.name}) Halloween paint from '{mainTex.name}'");
         }
 
         private Transform MountBox(Transform root)
