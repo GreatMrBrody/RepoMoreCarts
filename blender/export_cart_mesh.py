@@ -1,10 +1,11 @@
 """Export one mesh object of a cart .blend (imported from the game with a separate Unity-to-Blender script, not included) back into the game's local mesh space.
 
 usage:
-  blender --background <cart.blend> --python export_cart_mesh.py -- <object name> <scene.json> <part path> <out .bcmesh>
+  blender --background <cart.blend> --python export_cart_mesh.py -- <object name> <scene.json> <part path> <out .bcmesh> [--pocket-handle]
 
   object name  e.g. "Item Cart Medium/Cart Mesh"
   scene.json   the scene description the .blend was imported from (holds the part's Unity world matrix)
+  --pocket-handle  only the handle triangles of the Pocket C.A.R.T. body (the MOBILE GRAVE keeps the game's handle)
   part path    the part's "path" in scene.json, e.g. "/Item Cart Medium/Cart Mesh"
 
 The .blend holds the part in Blender world space: blender = C * W * local, where W is the part's Unity matrix
@@ -24,7 +25,15 @@ import bpy, bmesh, json, struct, sys
 from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
-obj_name, scene_json, part_path, out_path = argv
+handle_only = "--pocket-handle" in argv
+obj_name, scene_json, part_path, out_path = [a for a in argv if a != "--pocket-handle"]
+
+
+def is_handle(points):
+    """Same rule as tools/goth/build_goth.py, which leaves these faces out of the new body (Blender axes)."""
+    return all(p.z > 0.345 and p.y > 0.38 and abs(p.x + 0.02) < 0.27 for p in points)
+
+
 
 parts = [p for p in json.load(open(scene_json))["parts"] if p["path"] == part_path]
 if len(parts) != 1:
@@ -49,6 +58,8 @@ corner_normals = [Vector(cn.vector) for cn in me.corner_normals]
 
 verts, normals, uvs, index_of, indices = [], [], [], {}, []
 for tri in me.loop_triangles:
+    if handle_only and not is_handle([me.vertices[i].co for i in me.polygons[tri.polygon_index].vertices]):
+        continue
     corner = []
     for li in tri.loops:
         vi = me.loops[li].vertex_index

@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace BetterCarts
 {
     /// <summary>
-    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), painted in Halloween colours (<see cref="HalloweenPaint"/>),
+    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), with a gothic body (<see cref="MobileGraveGoth"/>),
     /// with a copy of the Hauler's valuable box ("Items/Item Vehicle Semiscooter" → "Mesh/Item Valuable Box": PhotonView,
     /// ItemValuableBox, RoomVolumeCheck, hatches, text screen, PhysGrabObjectComponentInsideBoxChecker) filling the
     /// cart's opening as its lid (hatch flush with the rim, the box's own value console hidden). Absorbing, the value, its RPCs
@@ -35,36 +35,25 @@ namespace BetterCarts
 
         protected override void Rebuild(Transform root)
         {
-            var body = Paint(root);
-            try
-            {
-                Plugin.Log.LogInfo($"{Tag} {MobileGraveDecor.Attach(root, body)}");
-            }
-            catch (Exception e)
-            {
-                Plugin.Log.LogError($"{Tag} Decorations failed, the cart works without them: {e}");
-            }
+            Look("Gothic body", () => MobileGraveGoth.ApplyBody(BodyFilter(root)));
             var box = MountBox(root);
+            Look("Gothic lid", () => MobileGraveGoth.PaintLid(box));
             Plugin.Log.LogInfo($"{Tag} {AuditReferences(box, root)}");
             // the cart's own value screen (by the handle) also shows what the box holds: OrbBoxPatches
             root.gameObject.AddComponent<MobileGraveLink>().box = box.GetComponent<ItemValuableBox>();
         }
 
-        private Material Paint(Transform root)
+        /// <summary>Runs a visual step; when it fails the cart keeps the game's look there and works on.</summary>
+        private void Look(string what, Func<string> step)
         {
-            var renderer = BodyFilter(root).GetComponent<MeshRenderer>();
-            if (renderer == null || renderer.sharedMaterial == null)
-                throw new InvalidOperationException("'Cart Mesh' has no MeshRenderer with a material");
-            var material = new Material(renderer.sharedMaterial) { name = "Cart Mobile Grave" };
-            material.hideFlags |= HideFlags.DontUnloadUnusedAsset;
-            var mainTex = material.GetTexture("_MainTex");
-            if (mainTex == null)
-                throw new InvalidOperationException("'Cart Mesh' material has no _MainTex");
-            material.SetTexture("_MainTex", HalloweenPaint.Make(mainTex));
-            material.SetFloat("_Glossiness", HalloweenPalette.Glossiness);
-            renderer.sharedMaterial = material;
-            Plugin.Log.LogInfo($"{Tag} Material '{material.name}' (shader {material.shader.name}) Halloween paint from '{mainTex.name}'");
-            return material;
+            try
+            {
+                Plugin.Log.LogInfo($"{Tag} {step()}");
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"{Tag} {what} failed, the cart works without it: {e}");
+            }
         }
 
         private Transform MountBox(Transform root)
