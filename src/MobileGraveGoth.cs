@@ -8,7 +8,7 @@ namespace BetterCarts
 {
     /// <summary>
     /// Gothic look of the MOBILE GRAVE (user 2026-12-19): own body mesh and textures (tools/goth, blender/mobileGrave.blend),
-    /// the game's handle kept as a separate part with the game's material, and the lid recoloured by
+    /// the game's handle kept on "Cart Mesh" with the game's material, and the lid recoloured by
     /// <see cref="GothLidPalette"/>. Visual only: colliders, value screen and all logic stay the game's.
     /// </summary>
     internal static class MobileGraveGoth
@@ -30,16 +30,16 @@ namespace BetterCarts
             var handleMesh = CartMeshData.Load("MobileGraveHandle.bcmesh", "Mobile Grave Handle");
             var material = BodyMaterial(gameMaterial);
 
-            var handle = new GameObject("Mobile Grave Handle") { layer = filter.gameObject.layer };
-            handle.transform.SetParent(filter.transform, false);
-            handle.AddComponent<MeshFilter>().sharedMesh = handleMesh;
-            var handleRenderer = handle.AddComponent<MeshRenderer>();
-            handleRenderer.sharedMaterial = gameMaterial;
-            handleRenderer.shadowCastingMode = renderer.shadowCastingMode;
-            handleRenderer.receiveShadows = renderer.receiveShadows;
-
-            filter.sharedMesh = bodyMesh;
-            renderer.sharedMaterial = material;
+            // PhysGrabCart tints the emission of the "Cart Mesh" material by the cart's state (green / orange / red), which would
+            // recolour the windows. So "Cart Mesh" keeps the game's material and only the handle; the body is its own object.
+            var body = new GameObject("Mobile Grave Body") { layer = filter.gameObject.layer };
+            body.transform.SetParent(filter.transform, false);
+            body.AddComponent<MeshFilter>().sharedMesh = bodyMesh;
+            var bodyRenderer = body.AddComponent<MeshRenderer>();
+            bodyRenderer.sharedMaterial = material;
+            bodyRenderer.shadowCastingMode = renderer.shadowCastingMode;
+            bodyRenderer.receiveShadows = renderer.receiveShadows;
+            filter.sharedMesh = handleMesh;
             return $"Gothic body: {bodyMesh.vertexCount} vertices, bounds {bodyMesh.bounds.min:F3}..{bodyMesh.bounds.max:F3}, " +
                    $"handle {handleMesh.vertexCount} vertices, shader {material.shader.name} [{string.Join(" ", material.shaderKeywords)}]";
         }
