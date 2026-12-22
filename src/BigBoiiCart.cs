@@ -43,7 +43,7 @@ namespace BetterCarts
                 throw new InvalidOperationException("'Cart Mesh' has no MeshRenderer with a material");
             SetBodyMaterial(renderer);
             Plugin.Log.LogInfo($"{Tag} {FrontLabel.BigBoii.Attach(body.transform, renderer.sharedMaterial)}");
-            Look("Look", () => CartDressing.ApplyBigBoii(body, "BigBoiiCartTrim.bcmesh"));
+            Look("Look", () => CartDressing.ApplyBigBoii(body));
         }
 
         private void SetBodyMaterial(MeshRenderer renderer)

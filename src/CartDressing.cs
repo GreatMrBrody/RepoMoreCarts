@@ -36,17 +36,19 @@ namespace BetterCarts
         }
 
         /// <summary>
-        /// BIG BOII: champagne gold padding with dark seams, three gold dollar signs on both sides. The body keeps its shiny material; its cushion triangles become
+        /// BIG BOII: champagne gold padding with dark seams, three gold dollar signs on both sides (<see cref="CartDollars"/>). The body keeps its shiny material; its cushion triangles become
         /// a second submesh with a matt material, because the shine makes the gold a dirty orange. PhysGrabCart only uses the first material.
         /// </summary>
-        public static string ApplyBigBoii(MeshFilter body, string trimMesh)
+        public static string ApplyBigBoii(MeshFilter body)
         {
             var renderer = body.GetComponent<MeshRenderer>();
             var shiny = renderer.sharedMaterial;
             var atlas = shiny.GetTexture("_MainTex");
             if (atlas == null)
                 throw new InvalidOperationException("the body material has no _MainTex");
-            var trim = CartMeshData.Load(trimMesh, "BigBoii Trim");
+            var signs = new Mesh[DollarGlow.Limits.Length];
+            for (int i = 0; i < signs.Length; i++)
+                signs[i] = CartMeshData.Load($"BigBoiiDollar{i + 1}.bcmesh", $"BigBoii Dollar {i + 1}");
             var painted = Paint(atlas, "BigBoii", BigBoiiPaint.Paint);
 
             var padding = Clone(shiny, "Cart BigBoii Padding", painted);
@@ -54,11 +56,15 @@ namespace BetterCarts
             padding.SetFloat("_BumpScale", 0.4f);      // the game's stains and seams are in the normal map too
             var trimMaterial = Clone(shiny, "Cart BigBoii Trim", painted);
             SetSurface(trimMaterial, 0.4f, 0.58f);
+            trimMaterial.SetTexture("_EmissionMap", null);      // the whole sign glows, not the lamps of the game's atlas
+            trimMaterial.EnableKeyword("_EMISSION");
 
             int cushions = SplitCushions(body.sharedMesh);
             renderer.sharedMaterials = new[] { shiny, padding };
-            AddTrim(body, renderer, trim, trimMaterial);
-            return $"Look: {cushions} padding triangles, trim {trim.vertexCount} vertices";
+            for (int i = 0; i < signs.Length; i++)
+                AddTrim(body, renderer, signs[i], trimMaterial, CartDollars.SignName + (i + 1));
+            body.gameObject.AddComponent<CartDollars>();
+            return $"Look: {cushions} padding triangles, {signs.Length} dollar signs lit at {string.Join(" / ", DollarGlow.Limits)}";
         }
 
         private static void SetSurface(Material material, float metallic, float smoothness)
@@ -95,9 +101,9 @@ namespace BetterCarts
             return cushions.Count / 3;
         }
 
-        private static void AddTrim(MeshFilter body, MeshRenderer renderer, Mesh mesh, Material material)
+        private static void AddTrim(MeshFilter body, MeshRenderer renderer, Mesh mesh, Material material, string name = "BetterCarts Trim")
         {
-            var trim = new GameObject("BetterCarts Trim") { layer = body.gameObject.layer };
+            var trim = new GameObject(name) { layer = body.gameObject.layer };
             trim.transform.SetParent(body.transform, false);
             trim.AddComponent<MeshFilter>().sharedMesh = mesh;
             var trimRenderer = trim.AddComponent<MeshRenderer>();

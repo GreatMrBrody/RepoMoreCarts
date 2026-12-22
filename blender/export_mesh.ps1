@@ -17,11 +17,13 @@ $exports = @(
     # extra parts of LONG, TALL and BIG BOII (made by trim\build_trim.py from trim\*_body.blend)
     @('trim\long_trim.blend', 'Cart_Trim', 'LongCartTrim.bcmesh'),
     @('trim\tall_trim.blend', 'Cart_Trim', 'TallCartTrim.bcmesh'),
-    @('trim\big_trim.blend', 'Cart_Trim', 'BigBoiiCartTrim.bcmesh')
+    @('trim\big_trim.blend', 'Cart_Trim_1', 'BigBoiiDollar1.bcmesh'),
+    @('trim\big_trim.blend', 'Cart_Trim_2', 'BigBoiiDollar2.bcmesh'),
+    @('trim\big_trim.blend', 'Cart_Trim_3', 'BigBoiiDollar3.bcmesh')
 )
 foreach ($e in $exports) {
     & $blender --background "$here\$($e[0])" --python "$here\export_cart_mesh.py" -- `
-        $e[1] $scene $(if ($e[1] -eq 'Cart_Trim') { '/Item Cart Medium/Cart Mesh' } else { "/$($e[1])" }) "$here\..\assets\$($e[2])" 2>&1 | Select-String 'exported|Error|Traceback|found'
+        $e[1] $scene $(if ($e[1] -like 'Cart_Trim*') { '/Item Cart Medium/Cart Mesh' } else { "/$($e[1])" }) "$here\..\assets\$($e[2])" 2>&1 | Select-String 'exported|Error|Traceback|found'
 }
 # MOBILE GRAVE: own model with its textures
 & "$here\mobileGrave\export.ps1" -Blender $blender
