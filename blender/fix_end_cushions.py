@@ -1,8 +1,8 @@
-"""BIG BOII C.A.R.T.: the raised end walls beside the notches showed different parts of a cushion on the left and on the right, so a seam
+"""TALL and BIG BOII C.A.R.T.: the raised end walls beside the notches showed different parts of a cushion on the left and on the right, so a seam
 was missing or cut off. Both halves get the same mirrored cushion: a seam in the corner and, at the back, along the edge of the notch.
 Only UVs change. Run after straighten_walls.py and equalize_wall_cushions.py.
 
-usage: blender --background <big body .blend> --python fix_end_cushions.py -- <out .blend>
+usage: blender --background <tall or big body .blend> --python fix_end_cushions.py -- <out .blend>
 Blender axes: Z up, front -Y.
 """
 import bpy, sys
@@ -12,6 +12,8 @@ CORNER_U, NOTCH_U, TIP_U = 81, 224.5, 206       # seam centre lines of the atlas
 BOTTOM_Z, BOTTOM_V = 0.315, 621                 # with the wall below: a seam as wide as on the side walls
 me = bpy.data.objects["Item Cart Medium/Cart Mesh"].data
 uv = me.uv_layers.active.data
+if min(v.co.y for v in me.vertices) > -1.5:     # the TALL shows the game's own cushions: their dark seams lie a little farther out
+    CORNER_U, NOTCH_U = 77, 227.5
 count = {"back": 0, "front": 0}
 for p in me.polygons:
     vs = [me.vertices[me.loops[i].vertex_index].co for i in p.loop_indices]
