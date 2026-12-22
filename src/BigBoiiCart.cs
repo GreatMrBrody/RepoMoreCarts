@@ -13,7 +13,7 @@ namespace BetterCarts
     /// to BigBoiiCartShiny.material). The game material (Standard shader) is cloned and gets _Metallic and _Glossiness
     /// (smoothness); the albedo is a runtime copy of the game's with the white padding recoloured gold (<see cref="GoldPadding"/>).
     /// PhysGrabCart later takes an instance of this material (cartMesh.material) and only changes its emission colour.
-    /// "BIG BOII" on the front panel: <see cref="BigBoiiLabel"/>.
+    /// "BIG BOII" on the front panel: <see cref="FrontLabel"/>.
     ///
     /// Until 2026-12-04 there were two carts: a plain BIG BOII with the game material and this one as
     /// "SHINY BIG BOII" ("Item Cart BigBoii Shiny"). Saves of the shiny one are converted in <see cref="StartingCartPatches"/>.
@@ -42,7 +42,7 @@ namespace BetterCarts
             if (renderer == null || renderer.sharedMaterial == null)
                 throw new InvalidOperationException("'Cart Mesh' has no MeshRenderer with a material");
             SetBodyMaterial(renderer);
-            Plugin.Log.LogInfo($"{Tag} {BigBoiiLabel.Attach(body.transform, renderer.sharedMaterial)}");
+            Plugin.Log.LogInfo($"{Tag} {FrontLabel.BigBoii.Attach(body.transform, renderer.sharedMaterial)}");
         }
 
         private void SetBodyMaterial(MeshRenderer renderer)

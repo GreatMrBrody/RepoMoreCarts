@@ -90,6 +90,19 @@ namespace BetterCarts
             }
         }
 
+        /// <summary>Runs a visual step; when it fails the cart keeps the game's look there and works on.</summary>
+        protected void Look(string what, Func<string> step)
+        {
+            try
+            {
+                Plugin.Log.LogInfo($"{Tag} {step()}");
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError($"{Tag} {what} failed, the cart works without it: {e}");
+            }
+        }
+
         /// <summary>The MeshFilter of the direct child "Cart Mesh" (the cart body).</summary>
         protected static MeshFilter BodyFilter(Transform root)
         {

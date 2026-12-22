@@ -33,6 +33,7 @@ namespace BetterCarts
         {
             var info = SwapLongMeshes(root, "LongCartBody.bcmesh", "LongCartCables.bcmesh", "Long Cart", out float extra);
             Plugin.Log.LogInfo($"{Tag} {info}; {Lengthen(root, extra)}");
+            Look("Look", () => CartDressing.Apply(BodyFilter(root), "Long", CartPaint.SignalYellow, "LongCartTrim.bcmesh", FrontLabel.Long));
         }
 
         /// <summary>Swaps the body and cable meshes; <paramref name="extra"/> = how much longer the new body is (root Z).</summary>

@@ -33,6 +33,7 @@ namespace BetterCarts
             var bodyMesh = CartMeshData.Load(MeshResource, "Tall Cart Base");
             BodyFilter(root).sharedMesh = bodyMesh;
             Plugin.Log.LogInfo($"{Tag} Body mesh {bodyMesh.vertexCount} vertices; {RaiseWalls(root)}");
+            Look("Look", () => CartDressing.Apply(BodyFilter(root), "Tall", CartPaint.Petrol, "TallCartTrim.bcmesh", FrontLabel.Tall));
         }
 
         /// <summary>

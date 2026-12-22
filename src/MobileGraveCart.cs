@@ -43,19 +43,6 @@ namespace BetterCarts
             root.gameObject.AddComponent<MobileGraveLink>().box = box.GetComponent<ItemValuableBox>();
         }
 
-        /// <summary>Runs a visual step; when it fails the cart keeps the game's look there and works on.</summary>
-        private void Look(string what, Func<string> step)
-        {
-            try
-            {
-                Plugin.Log.LogInfo($"{Tag} {step()}");
-            }
-            catch (Exception e)
-            {
-                Plugin.Log.LogError($"{Tag} {what} failed, the cart works without it: {e}");
-            }
-        }
-
         private Transform MountBox(Transform root)
         {
             var hauler = Resources.Load<GameObject>(HaulerPath);

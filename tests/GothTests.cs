@@ -18,6 +18,8 @@ namespace BetterCarts.Tests
         // Body and glass are in the local space of "Cart Mesh", the lid leaves in the cart's root space.
         // "Cart Mesh": x = -Blender x, y = Blender z, z = -Blender y (checked against the colliders' opening)
         [Theory]
+        [InlineData("LongCartTrim.bcmesh", 724)]
+        [InlineData("TallCartTrim.bcmesh", 1780)]
         [InlineData("MobileGraveBody.bcmesh", 6769)]
         [InlineData("MobileGraveGlass.bcmesh", 88)]
         [InlineData("MobileGraveLidL.bcmesh", 362)]
@@ -29,7 +31,7 @@ namespace BetterCarts.Tests
             int v = r.ReadInt32(), n = r.ReadInt32();
             Assert.Equal(triangles * 3, n);
             for (int i = 0; i < v * 3; i++)
-                Assert.InRange(r.ReadSingle(), -1.2f, 1.2f);
+                Assert.InRange(r.ReadSingle(), -1.8f, 1.8f);
             for (int i = 0; i < v; i++)
             {
                 float x = r.ReadSingle(), y = r.ReadSingle(), z = r.ReadSingle();

@@ -1,9 +1,9 @@
-"""Renders the "BIG BOII" label text into an 8-bit coverage mask for the mod (assets/BigBoiiLabel.mask).
+"""Renders a label text (default "BIG BOII") into an 8-bit coverage mask for the mod (assets/*Label.mask).
 
-usage: python make_label_mask.py <out .mask> [--font <.ttf>] [--variation <named instance>]
+usage: python make_label_mask.py <out .mask> [--text <LONG>] [--font <.ttf>] [--variation <named instance>]
                                  [--preview <atlas BaseColor .png> <out preview .png>]
 
-The mask only holds the letter shapes (no game pixels). At runtime src/BigBoiiLabel.cs builds the orange background of
+The mask only holds the letter shapes (no game pixels). At runtime src/FrontLabel.cs builds the background of
 the front panel from the game's atlas and darkens it where the mask is set.
 
 Format "BCA1" (little endian): 4 bytes magic, int32 width, int32 height, width*height bytes coverage 0..255,
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 194                 # front panel 1.02 m x 0.193 m
-TEXT = "BIG BOII"
+TEXT = sys.argv[sys.argv.index("--text") + 1] if "--text" in sys.argv else "BIG BOII"
 FONT = str(Path(__file__).parent / "fonts" / "BlackOpsOne-Regular.ttf")   # SIL OFL 1.1, see fonts/OFL-BlackOpsOne.txt
 VARIATION = None
 TEXT_HEIGHT = 0.54               # cap height as a part of the panel height
