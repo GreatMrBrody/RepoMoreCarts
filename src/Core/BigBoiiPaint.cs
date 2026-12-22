@@ -3,21 +3,21 @@ using System;
 namespace BetterCarts.Core
 {
     /// <summary>
-    /// Turns the C.A.R.T. atlas (1024×1024) into the texture of the BIG BOII's padding and extra parts: clean white cushions with
-    /// straight blue seams, blue panels, silver metal. 1:1 port of blender/trim/paint_big.py. The body itself keeps the game's atlas.
+    /// Turns the C.A.R.T. atlas (1024×1024) into the texture of the BIG BOII's padding and extra parts: clean champagne gold
+    /// cushions with straight dark seams, silver metal. 1:1 port of blender/trim/paint_big.py. The body itself keeps the game's atlas.
     /// </summary>
     public static class BigBoiiPaint
     {
         private const int Size = CartPaint.AtlasSize;
         // x0, y0, x1, y1 in px, origin top left
         private static readonly int[] Single = { 378, 402, 520, 516 }, Grid = { 70, 511, 520, 765 };
-        private static readonly int[] Silver = { 48, 966, 720, 1010 }, Panel = { 132, 804, 640, 878 };
+        private static readonly int[] Silver = { 48, 966, 720, 1010 };
         // seam centre lines
         private static readonly double[] SingleX = { 382, 513 }, SingleY = { 408, 516 };
         private static readonly double[] GridX = { 81, 224.5, 368, 513 }, GridY = { 516, 622.5, 756 };
         private const double Seam = 3.5, Radius = 15, Shade = 16;
-        private static readonly double[] White = { 236, 237, 238 }, Blue = { 20, 66, 190 };
-        private static readonly double[] Metal = { 158, 166, 178 }, PanelBlue = { 30, 84, 200 };
+        private static readonly double[] Cushion = { 219, 189, 128 }, Dark = { 41, 28, 15 };
+        private static readonly double[] Metal = { 158, 166, 178 };
 
         /// <summary>True when the atlas position (px, origin top left) lies in the cushion areas.</summary>
         public static bool IsCushion(double x, double y) => In(Single, x, y) || In(Grid, x, y);
@@ -32,7 +32,6 @@ namespace BetterCarts.Core
             Cushions(rgba, Single, SingleX, SingleY);
             Cushions(rgba, Grid, GridX, GridY);
             Tint(rgba, Silver, Metal, .86, .14, 72, .88, 1.06);
-            Tint(rgba, Panel, PanelBlue, .6, .4, 145, .65, 1.1);
         }
 
         private static void Cushions(byte[] rgba, int[] area, double[] xs, double[] ys)
@@ -52,7 +51,7 @@ namespace BetterCarts.Core
                     double seam = Clamp(d + .5, 0, 1), t = Clamp(-d / Shade, 0, 1), light = .74 + .26 * t * (2 - t);
                     int i = Index(px, py);
                     for (int c = 0; c < 3; c++)
-                        rgba[i + c] = (byte)Math.Floor(White[c] * light * (1 - seam) + Blue[c] * seam + .5);
+                        rgba[i + c] = (byte)Math.Floor(Cushion[c] * light * (1 - seam) + Dark[c] * seam + .5);
                 }
         }
 

@@ -18,23 +18,23 @@ namespace BetterCarts.Tests
         private static byte[] At(byte[] px, int x, int yFromTop) => px.AsSpan(((1023 - yFromTop) * 1024 + x) * 4, 4).ToArray();
 
         [Fact]
-        public void Cushions_are_white_and_seams_blue_without_gaps()
+        public void Cushions_are_champagne_and_seams_dark_without_gaps()
         {
             var px = Painted();
             foreach (var (x, y) in new[] { (150, 570), (296, 690), (440, 570), (447, 460) })
-                Assert.Equal(new byte[] { 236, 237, 238, 77 }, At(px, x, y));
+                Assert.Equal(new byte[] { 219, 189, 128, 77 }, At(px, x, y));
             for (int y = 512; y < 764; y++)
                 foreach (int x in new[] { 224, 368 })
-                    Assert.Equal(new byte[] { 20, 66, 190, 77 }, At(px, x, y));
+                    Assert.Equal(new byte[] { 41, 28, 15, 77 }, At(px, x, y));
             for (int x = 71; x < 519; x++)
-                Assert.Equal(new byte[] { 20, 66, 190, 77 }, At(px, x, 622));
+                Assert.Equal(new byte[] { 41, 28, 15, 77 }, At(px, x, 622));
         }
 
         [Fact]
         public void Outside_the_painted_areas_nothing_changes()
         {
             var px = Painted();
-            foreach (var (x, y) in new[] { (69, 600), (521, 600), (300, 780), (300, 935), (900, 900), (300, 1015) })
+            foreach (var (x, y) in new[] { (69, 600), (521, 600), (300, 780), (300, 840), (300, 935), (900, 900), (300, 1015) })
                 Assert.Equal(new byte[] { 100, 90, 80, 77 }, At(px, x, y));
         }
 

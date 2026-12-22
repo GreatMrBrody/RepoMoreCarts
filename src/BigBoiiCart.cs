@@ -11,7 +11,7 @@ namespace BetterCarts
     ///
     /// Surface: the one set in Blender (Principled BSDF of bigBoiiCart.blend, exported by blender/export_material.py
     /// to BigBoiiCartShiny.material). The game material (Standard shader) is cloned and gets _Metallic and _Glossiness
-    /// (smoothness). White padding with blue seams and the blue and silver parts: <see cref="CartDressing.ApplyBigBoii"/>.
+    /// (smoothness). Champagne gold padding and the dollar signs on the sides: <see cref="CartDressing.ApplyBigBoii"/>.
     /// PhysGrabCart later takes an instance of this material (cartMesh.material) and only changes its emission colour.
     /// "BIG BOII" on the front panel: <see cref="FrontLabel"/>.
     ///
