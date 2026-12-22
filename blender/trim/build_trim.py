@@ -1,4 +1,4 @@
-"""Extra parts of the LONG ("flatbed"), TALL ("container") and BIG BOII (dollar sign) C.A.R.T.: one mesh "Cart_Trim" per cart, laid on the body surface.
+"""Extra parts of the LONG ("flatbed"), TALL ("container") and BIG BOII (dollar signs) C.A.R.T.: one mesh "Cart_Trim" per cart, laid on the body surface.
 Visual only; UVs point into the game's cart atlas (recoloured at runtime), so no texture is shipped.
 
 usage: blender --background --python build_trim.py -- [<folder>]
@@ -14,7 +14,6 @@ BODY = "Item Cart Medium/Cart Mesh"
 # atlas areas in px of the 1024 px atlas, origin top left; "swap" = the long axis of the area is v
 AREAS = {"grey": (50, 970, 718, 1006, False), "dark": (665, 561, 723, 659, True), "panel": (146, 817, 626, 866, False),
          "stripe": (124, 924, 638, 951, False)}
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "fonts", "BlackOpsOne-Regular.ttf")
 DENSITY = 290.0     # px per metre, like the body
 EMBED = -0.004      # parts start this far inside the body
 PLANE = 0.612       # |x| of the lower side bands
@@ -234,37 +233,41 @@ def make_tall(t, hit):
                 t.quad([rows[a][b] for a, b in k], "dark", [(ys[a], across[b]) for a, b in k], out)
 
 
-def dollar(t, s, side, y, z):
-    """Raised silver dollar sign on the side wall (font Black Ops One, SIL OFL)."""
-    cu = bpy.data.curves.new("dollar", "FONT")
-    cu.body, cu.resolution_u, cu.size = "$", 3, 1
-    cu.font = bpy.data.fonts.load(FONT)
-    ob = bpy.data.objects.new("dollar", cu)
-    bpy.context.scene.collection.objects.link(ob)
-    bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(ob)
-    bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    lo = [min(v.co[i] for v in bm.verts) for i in (0, 1)]; hi = [max(v.co[i] for v in bm.verts) for i in (0, 1)]
-    k = .150 / (hi[1] - lo[1])
-    pt = lambda c, o: side(y + s * (c.x - (lo[0] + hi[0]) / 2) * k, z + (c.y - (lo[1] + hi[1]) / 2) * k) + Vector((s * o, 0, 0))
-    for f in bm.faces:
-        t.raw([pt(v.co, .020) for v in f.verts], [(120 + (v.co.x - lo[0]) * k * 220, 971 + (v.co.y - lo[1]) * k * 220) for v in f.verts], (s, 0, 0))
-    for e in bm.edges:
-        if len(e.link_faces) != 1:
-            continue
-        a, b = (v.co for v in e.verts)
-        c = (a + b) / 2 - e.link_faces[0].calc_center_median()
-        d = Vector((-(b - a).y, (b - a).x)); d = d if d.x * c.x + d.y * c.y > 0 else -d
-        l = (b - a).length * k
-        t.quad([pt(a, EMBED), pt(b, EMBED), pt(b, .020), pt(a, .020)], "grey", [(0, 0), (l, 0), (l, .024), (0, .024)], (0, s * d.x, d.y))
-    bm.free()
+def stroke(t, s, side, y, z, path, w, h):
+    """Bevelled line of width w and height h along path [(right, up)] around (y, z) on the side wall."""
+    P = [Vector(p) for p in path]
+    rows, L = [], [0.0]
+    prof = ((-w / 2, EMBED), (-w / 2, h * .55), (-w * .28, h), (w * .28, h), (w / 2, h * .55), (w / 2, EMBED))
+    across = [0.0]
+    for a, b in zip(prof, prof[1:]):
+        across.append(across[-1] + math.dist(a, b))
+    at = lambda p, o: side(y + s * p.x, z + p.y) + Vector((s * o, 0, 0))
+    n = []
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        n.append(Vector((-d.y, d.x)))
+        rows.append([at(p + n[i] * q, o) for q, o in prof])
+        if i:
+            L.append(L[-1] + (p - P[i - 1]).length)
+    for i in range(len(rows) - 1):
+        m = n[i] + n[i + 1]
+        for j in range(5):
+            k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            e = (-1, -.5, 0, .5, 1)[j]
+            t.quad([rows[a][b] for a, b in k], "grey", [(L[a], across[b]) for a, b in k], (s * (1 - abs(e)), s * m.x * e, m.y * e))
+    for i, d in ((0, P[0] - P[1]), (-1, P[-1] - P[-2])):
+        t.quad(rows[i], "grey", [(q, o) for q, o in prof], (0, s * d.x, d.y))
 
 
 def make_big(t, hit):
+    rx, ry, bar = .041, .034, .088      # the S: two arcs; half height of the vertical line
+    top = [(rx * math.cos(a), ry + ry * math.sin(a)) for a in (math.radians(25 + 245 * i / 11) for i in range(12))]
+    bottom = [(-x, -z) for x, z in top[::-1]]
     for s in (-1, 1):
-        dollar(t, s, lambda y, z: hit((s * 2, y, z), (-s, 0, 0)), -.37, .5125)
+        side = lambda y, z: hit((s * 2, y, z), (-s, 0, 0))
+        for y in (-.52, -.37, -.22):
+            stroke(t, s, side, y, .5125, top + bottom[1:], .015, .012)
+            stroke(t, s, side, y, .5125, [(0, -bar), (0, bar)], .010, .009)
 
 
 for kind, make in (("long", make_long), ("tall", make_tall), ("big", make_big)):

@@ -20,7 +20,7 @@ namespace BetterCarts.Tests
         [Theory]
         [InlineData("LongCartTrim.bcmesh", 724)]
         [InlineData("TallCartTrim.bcmesh", 1780)]
-        [InlineData("BigBoiiCartTrim.bcmesh", 168)]
+        [InlineData("BigBoiiCartTrim.bcmesh", 1476)]
         [InlineData("MobileGraveBody.bcmesh", 6769)]
         [InlineData("MobileGraveGlass.bcmesh", 88)]
         [InlineData("MobileGraveLidL.bcmesh", 362)]

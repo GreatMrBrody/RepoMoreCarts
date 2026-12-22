@@ -36,7 +36,7 @@ namespace BetterCarts
         }
 
         /// <summary>
-        /// BIG BOII: champagne gold padding with dark seams, a silver dollar sign on both sides. The body keeps its shiny material; its cushion triangles become
+        /// BIG BOII: champagne gold padding with dark seams, three gold dollar signs on both sides. The body keeps its shiny material; its cushion triangles become
         /// a second submesh with a matt material, because the shine makes the gold a dirty orange. PhysGrabCart only uses the first material.
         /// </summary>
         public static string ApplyBigBoii(MeshFilter body, string trimMesh)

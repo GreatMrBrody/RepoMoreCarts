@@ -4,20 +4,20 @@ namespace BetterCarts.Core
 {
     /// <summary>
     /// Turns the C.A.R.T. atlas (1024×1024) into the texture of the BIG BOII's padding and extra parts: clean champagne gold
-    /// cushions with straight dark seams, silver metal. 1:1 port of blender/trim/paint_big.py. The body itself keeps the game's atlas.
+    /// cushions with straight dark seams, gold metal. 1:1 port of blender/trim/paint_big.py. The body itself keeps the game's atlas.
     /// </summary>
     public static class BigBoiiPaint
     {
         private const int Size = CartPaint.AtlasSize;
         // x0, y0, x1, y1 in px, origin top left
         private static readonly int[] Single = { 378, 402, 520, 516 }, Grid = { 70, 511, 520, 765 };
-        private static readonly int[] Silver = { 48, 966, 720, 1010 };
+        private static readonly int[] Dollar = { 48, 966, 720, 1010 };
         // seam centre lines
         private static readonly double[] SingleX = { 382, 513 }, SingleY = { 408, 516 };
         private static readonly double[] GridX = { 81, 224.5, 368, 513 }, GridY = { 516, 622.5, 756 };
         private const double Seam = 3.5, Radius = 15, Shade = 16;
         private static readonly double[] Cushion = { 219, 189, 128 }, Dark = { 41, 28, 15 };
-        private static readonly double[] Metal = { 158, 166, 178 };
+        private static readonly double[] Gold = { 222, 172, 62 };
 
         /// <summary>True when the atlas position (px, origin top left) lies in the cushion areas.</summary>
         public static bool IsCushion(double x, double y) => In(Single, x, y) || In(Grid, x, y);
@@ -31,7 +31,7 @@ namespace BetterCarts.Core
                 throw new ArgumentException("RGBA bytes of the 1024×1024 atlas expected", nameof(rgba));
             Cushions(rgba, Single, SingleX, SingleY);
             Cushions(rgba, Grid, GridX, GridY);
-            Tint(rgba, Silver, Metal, .86, .14, 72, .88, 1.06);
+            Tint(rgba, Dollar, Gold, .86, .14, 72, .88, 1.06);
         }
 
         private static void Cushions(byte[] rgba, int[] area, double[] xs, double[] ys)
