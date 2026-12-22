@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace BetterCarts
 {
     /// <summary>
-    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), with a gothic body (<see cref="MobileGraveGoth"/>),
+    /// MOBILE GRAVE: the game's Pocket C.A.R.T. ("Items/Item Cart Small"), dressed as a gothic grave (<see cref="GothicLook"/>),
     /// with a copy of the Hauler's valuable box ("Items/Item Vehicle Semiscooter" → "Mesh/Item Valuable Box": PhotonView,
     /// ItemValuableBox, RoomVolumeCheck, hatches, text screen, PhysGrabObjectComponentInsideBoxChecker) filling the
     /// cart's opening as its lid (hatch flush with the rim, the box's own value console hidden). Absorbing, the value, its RPCs
@@ -35,9 +35,9 @@ namespace BetterCarts
 
         protected override void Rebuild(Transform root)
         {
-            Look("Gothic body", () => MobileGraveGoth.ApplyBody(BodyFilter(root)));
             var box = MountBox(root);
-            Look("Gothic lid", () => MobileGraveGoth.PaintLid(box));
+            // after MountBox: the box is fitted and its collider sized from the game's own meshes
+            Look("Gothic look", () => GothicLook.Apply(root, BodyFilter(root), box));
             Plugin.Log.LogInfo($"{Tag} {AuditReferences(box, root)}");
             // the cart's own value screen (by the handle) also shows what the box holds: OrbBoxPatches
             root.gameObject.AddComponent<MobileGraveLink>().box = box.GetComponent<ItemValuableBox>();

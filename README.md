@@ -25,7 +25,8 @@ BepInExPack and REPOLib.
 No asset bundle. At start the game's cart prefab (`Items/Item Cart Medium`, for the MOBILE GRAVE `Items/Item Cart Small`) is
 cloned below an inactive holder, its body mesh is swapped for one from `assets/*.bcmesh` (embedded in the DLL, same material
 and UV atlas as the game), the colliders are adapted, and the item is registered with REPOLib. Textures are recoloured at
-runtime from the game's own (gold padding, the MOBILE GRAVE lid, the BIG BOII label).
+runtime from the game's own (gold padding, the BIG BOII label). The MOBILE GRAVE has its own model and textures
+(`blender/mobileGrave`, `src/GothicLook.cs`).
 
 Meshes are edited in Blender and exported with `blender/export_mesh.ps1`. The `.blend` files are not in this repository:
 they contain the game's own models and textures. The scripts in `blender/` and `tools/` show how the exported meshes were

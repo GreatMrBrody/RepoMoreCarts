@@ -1,43 +1,10 @@
 using System;
 using System.IO;
-using BetterCarts.Core;
 using Xunit;
 
 namespace BetterCarts.Tests
 {
-    public class GothLidPaletteTests
-    {
-        private static byte[] One(byte r, byte g, byte b, byte a = 255)
-        {
-            var px = new[] { r, g, b, a };
-            GothLidPalette.Recolor(px);
-            return px;
-        }
-
-        [Fact]
-        public void Grey_metal_becomes_dark_iron_and_keeps_its_scratches()
-        {
-            var dark = One(40, 40, 40);
-            var light = One(170, 170, 170);
-            Assert.InRange(dark[0], 27, 46);
-            Assert.InRange(light[0], dark[0] + 5, 46);
-        }
-
-        [Fact]
-        public void Purple_and_yellow_become_dark_blood_red()
-        {
-            foreach (var px in new[] { One(90, 40, 95), One(180, 110, 30) })
-            {
-                Assert.InRange(px[0], 46, 90);
-                Assert.True(px[0] > 3 * px[1] && px[0] > 2 * px[2], string.Join(",", px));
-            }
-        }
-
-        [Fact]
-        public void Black_stays_black_and_alpha_is_kept() => Assert.Equal(new byte[] { 0, 0, 0, 17 }, One(0, 0, 0, 17));
-    }
-
-    /// <summary>The embedded gothic assets are complete and in the cart's local space.</summary>
+    /// <summary>The embedded gothic assets are complete.</summary>
     public class GothAssetTests
     {
         private static string Asset(string name)
@@ -48,10 +15,13 @@ namespace BetterCarts.Tests
             throw new DirectoryNotFoundException("repository root");
         }
 
-        // Unity local space of "Cart Mesh": x = -Blender x, y = Blender z, z = -Blender y (checked against the colliders' opening)
+        // Body and glass are in the local space of "Cart Mesh", the lid leaves in the cart's root space.
+        // "Cart Mesh": x = -Blender x, y = Blender z, z = -Blender y (checked against the colliders' opening)
         [Theory]
-        [InlineData("MobileGraveBody.bcmesh", 5501)]
-        [InlineData("MobileGraveHandle.bcmesh", 154)]
+        [InlineData("MobileGraveBody.bcmesh", 6769)]
+        [InlineData("MobileGraveGlass.bcmesh", 88)]
+        [InlineData("MobileGraveLidL.bcmesh", 362)]
+        [InlineData("MobileGraveLidR.bcmesh", 362)]
         public void Mesh_is_valid(string name, int triangles)
         {
             using var r = new BinaryReader(File.OpenRead(Asset(name)));
@@ -73,10 +43,10 @@ namespace BetterCarts.Tests
         }
 
         [Theory]
-        [InlineData("goth_body_albedo.png")]
-        [InlineData("goth_body_normal.png")]
-        [InlineData("goth_body_mask.png")]
-        [InlineData("goth_body_emission.png")]
+        [InlineData("MobileGraveAlbedo.png")]
+        [InlineData("MobileGraveNormal.png")]
+        [InlineData("MobileGraveMetallicGloss.png")]
+        [InlineData("MobileGraveEmission.png")]
         public void Texture_is_1024(string name)
         {
             var b = File.ReadAllBytes(Asset(name));
