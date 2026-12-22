@@ -1,7 +1,7 @@
 ﻿# Exports the meshes of both carts into assets/*.bcmesh (then run `dotnet build`).
-#   TallCart.blend -> TallCartBody.bcmesh
+#   trim\tall_body.blend -> TallCartBody.bcmesh
 #   trim\long_body.blend -> LongCartBody.bcmesh (body), longCart.blend + LongCartCables.bcmesh (the cables on the sides are stretched too)
-#   bigBoiiCart.blend -> BigBoiiCartBody.bcmesh + BigBoiiCartCables.bcmesh, its material -> BigBoiiCartShiny.material
+#   trim\big_body.blend -> BigBoiiCartBody.bcmesh, bigBoiiCart.blend -> BigBoiiCartCables.bcmesh, its material -> BigBoiiCartShiny.material
 # Save the .blend files in Blender first: the script reads the files on disk.
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -9,10 +9,10 @@ $here = $PSScriptRoot
 $blender = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Data\Blender\blender.exe' }
 $scene = "$here\cart_medium_scene.json"
 $exports = @(
-    @('TallCart.blend', 'Item Cart Medium/Cart Mesh', 'TallCartBody.bcmesh'),
+    @('trim\tall_body.blend', 'Item Cart Medium/Cart Mesh', 'TallCartBody.bcmesh'),
     @('trim\long_body.blend', 'Item Cart Medium/Cart Mesh', 'LongCartBody.bcmesh'),
     @('longCart.blend', 'Item Cart Medium/Cart Mesh/GameObject (1)', 'LongCartCables.bcmesh'),
-    @('bigBoiiCart.blend', 'Item Cart Medium/Cart Mesh', 'BigBoiiCartBody.bcmesh'),
+    @('trim\big_body.blend', 'Item Cart Medium/Cart Mesh', 'BigBoiiCartBody.bcmesh'),
     @('bigBoiiCart.blend', 'Item Cart Medium/Cart Mesh/GameObject (1)', 'BigBoiiCartCables.bcmesh'),
     # extra parts of LONG and TALL (made by trim\build_trim.py from trim\*_body.blend)
     @('trim\long_trim.blend', 'Cart_Trim', 'LongCartTrim.bcmesh'),

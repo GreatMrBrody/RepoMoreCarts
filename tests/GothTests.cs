@@ -44,6 +44,33 @@ namespace BetterCarts.Tests
             Assert.Equal(r.BaseStream.Length, r.BaseStream.Position);
         }
 
+        /// <summary>The raised inner side walls lean the same at the front and at the back (they were twisted until 2026-12-22).</summary>
+        [Theory]
+        [InlineData("TallCartBody.bcmesh")]
+        [InlineData("BigBoiiCartBody.bcmesh")]
+        public void Raised_inner_walls_are_straight(string name)
+        {
+            using var r = new BinaryReader(File.OpenRead(Asset(name)));
+            r.ReadInt32();
+            int v = r.ReadInt32();
+            r.ReadInt32();
+            var p = new (float X, float Y, float Z)[v];
+            for (int i = 0; i < v; i++)
+                p[i] = (r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            int wall = 0;
+            for (int i = 0; i < v; i++)
+            {
+                float nx = r.ReadSingle(), ny = r.ReadSingle(), nz = r.ReadSingle();
+                float x = MathF.Abs(p[i].X);
+                if (nx * p[i].X >= 0 || MathF.Abs(nx) < 0.9f || x < 0.41f || x > 0.49f || p[i].Y < 0.26f)
+                    continue;
+                wall++;
+                Assert.InRange(x, 0.473f, 0.483f);
+                Assert.InRange(MathF.Abs(nz), 0f, 0.002f);
+            }
+            Assert.True(wall >= 8, $"{wall} wall vertices");
+        }
+
         [Theory]
         [InlineData("MobileGraveAlbedo.png")]
         [InlineData("MobileGraveNormal.png")]

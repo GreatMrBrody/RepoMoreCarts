@@ -221,13 +221,16 @@ def make_tall(t, hit):
         t.sweep([(s * PLANE, y) for y in split(-.76, .76, .45)], beam(.236, .300, .014), ["dark"] * 5)
         top = lambda x, y: hit((s * x, y, 2), (0, 0, -1))
         ys = split(-.80, .86, .21)
-        prof = ((.474, EMBED), (.474, .008), (.484, .018), (.530, .018), (.540, .008), (.540, EMBED))
+        prof = ((.478, EMBED), (.478, .008), (.488, .018), (.530, .018), (.540, .008), (.540, EMBED))
+        across = [0.0]
+        for a, b in zip(prof, prof[1:]):
+            across.append(across[-1] + math.dist(a, b))
         rows = [[top(x, y) + Vector((0, 0, min(o, .002) if y in (ys[0], ys[-1]) else o)) for x, o in prof] for y in ys]
         for i in range(len(rows) - 1):
             for j in range(5):
                 k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
                 out = Vector((s * (j - 2) * (3 if j in (0, 4) else .3), 0, 1 if 0 < j < 4 else 0))
-                t.quad([rows[a][b] for a, b in k], "dark", [(ys[a], prof[b][0] + prof[b][1] * (1 if b < 3 else -1)) for a, b in k], out)
+                t.quad([rows[a][b] for a, b in k], "dark", [(ys[a], across[b]) for a, b in k], out)
 
 
 for kind, make in (("long", make_long), ("tall", make_tall)):
