@@ -49,5 +49,5 @@ made from the game's C.A.R.T.
 
 ## License
 
-[MIT](LICENSE). The font Black Ops One in `tools/fonts` (used for the BIG BOII label) is under the SIL Open Font License,
+[MIT](LICENSE). The font Black Ops One in `tools/fonts` (used for the names and dollar signs on the carts) is under the SIL Open Font License,
 see `tools/fonts/OFL-BlackOpsOne.txt`.

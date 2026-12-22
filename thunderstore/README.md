@@ -8,8 +8,8 @@ More room for loot. BetterCarts adds four carts to the shop and lets you choose 
 
 | Cart | What it is | Price |
 |---|---|---|
-| **TALL C.A.R.T.** | The C.A.R.T. with higher walls: more loot stays inside. | 1.5 × C.A.R.T. |
-| **LONG C.A.R.T.** | The C.A.R.T. made 35 % longer. | 1.5 × C.A.R.T. |
+| **TALL C.A.R.T.** | The C.A.R.T. with higher walls: more loot stays inside. Petrol blue, like a shipping container. | 1.5 × C.A.R.T. |
+| **LONG C.A.R.T.** | The C.A.R.T. made 35 % longer. Yellow, with a striped bumper. | 1.5 × C.A.R.T. |
 | **BIG BOII C.A.R.T.** | Long like the LONG, walls like the TALL, shiny, with champagne gold padding and gold dollar signs on the sides that light up at $30K, $60K and $100K of loot. | 3 × C.A.R.T. |
 | **MOBILE GRAVE** | A dark gothic Pocket C.A.R.T. (fits in your inventory) with a hatch that swallows monster orbs and keeps their value. Holds $50,000 of orbs by default (configurable). Other loot just rides on top. | 3 × C.A.R.T. |
 
@@ -43,4 +43,4 @@ Every cart has its own section, in this order: `2. TALL C.A.R.T.`, `3. LONG C.A.
 
 ## Credits
 
-The BIG BOII lettering uses the font Black Ops One, Copyright 2022 The Black-Ops Project Authors (SIL Open Font License 1.1).
+The lettering and the dollar signs on the carts use the font Black Ops One, Copyright 2022 The Black-Ops Project Authors (SIL Open Font License 1.1).

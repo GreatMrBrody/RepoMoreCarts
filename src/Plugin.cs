@@ -12,7 +12,7 @@ namespace BetterCarts
     {
         public const string PluginGuid = "BetterCarts";
         public const string PluginName = "BetterCarts";
-        public const string PluginVersion = "0.1.1";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log;
 
