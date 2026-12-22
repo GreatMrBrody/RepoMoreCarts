@@ -10,7 +10,7 @@ First release.
 
 - TALL C.A.R.T.: the C.A.R.T. with higher walls.
 - LONG C.A.R.T.: the C.A.R.T. made 35 % longer.
-- BIG BOII C.A.R.T.: long and tall, shiny, with gold padding and its name on the front.
+- BIG BOII C.A.R.T.: long and tall, shiny, with white padding, blue and silver fittings and its name on the front.
 - MOBILE GRAVE: a yellow Pocket C.A.R.T. with a hatch that swallows monster orbs and keeps their value, like the Hauler.
   When an orb would go over its limit, the hatch stays shut and the screen shows a red FULL.
 - LONG and BIG BOII shrink to 75 % in the shop's extraction zone, so buying them does not destroy them.

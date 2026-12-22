@@ -1,8 +1,8 @@
-"""Extra parts of the LONG ("flatbed") and TALL ("container") C.A.R.T.: one mesh "Cart_Trim" per cart, laid on the body surface.
+"""Extra parts of the LONG ("flatbed"), TALL ("container") and BIG BOII (blue and silver) C.A.R.T.: one mesh "Cart_Trim" per cart, laid on the body surface.
 Visual only; UVs point into the game's cart atlas (recoloured at runtime), so no texture is shipped.
 
 usage: blender --background --python build_trim.py -- [<folder>]
-Reads <folder>/long_body.blend and tall_body.blend, writes long_trim.blend and tall_trim.blend. Blender axes: Z up, front -Y, metres.
+Reads <folder>/{long,tall,big}_body.blend, writes {long,tall,big}_trim.blend. Blender axes: Z up, front -Y, metres.
 """
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -14,6 +14,7 @@ BODY = "Item Cart Medium/Cart Mesh"
 # atlas areas in px of the 1024 px atlas, origin top left; "swap" = the long axis of the area is v
 AREAS = {"grey": (50, 970, 718, 1006, False), "dark": (665, 561, 723, 659, True), "panel": (146, 817, 626, 866, False),
          "stripe": (124, 924, 638, 951, False)}
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "fonts", "BlackOpsOne-Regular.ttf")
 DENSITY = 290.0     # px per metre, like the body
 EMBED = -0.004      # parts start this far inside the body
 PLANE = 0.612       # |x| of the lower side bands
@@ -182,58 +183,155 @@ def make_tall(t, hit):
                 if j == 0: out = Vector((s * .2, 0, -1))
                 if j == len(zz) - 2: out = Vector((s * .2, 0, 1))
                 t.raw(pts, list(zip(u, v)), out)
-        # corner posts: the front ones go round the corner, the back ones stay on the side (handle and screen behind)
-        for back in (False, True):
-            pz = [.332, .345, .372, .46, .570, .583] if back else [.332, .345, .372, .40, .43, .465, .50, .535, .570, .583]
-            rows, st = [], []
-            for i, z in enumerate(pz):
-                h = .004 if i in (0, len(pz) - 1) else .024
-                if back:
-                    pts = [(side(.755, z), (s, 0), EMBED), (side(.755, z), (s, 0), h * .5), (side(.770, z), (s, 0), h),
-                           (side(.870, z), (s, 0), h), (side(.885, z), (s, 0), h * .5), (side(.885, z), (s, 0), EMBED)]
-                else:
-                    pts = [(side(-.790, z), (s, 0), EMBED), (side(-.790, z), (s, 0), h * .5), (side(-.805, z), (s, 0), h), (side(-.848, z), (s, 0), h),
-                           (side(-.890, z), (s, -.41), h), (face(.520, z), (s * .41, -1), h), (face(.462, z), (0, -1), h),
-                           (face(.447, z), (0, -1), h * .5), (face(.447, z), (0, -1), EMBED)]
-                row = [p + Vector((*n, 0)) * o for p, n, o in pts]
-                l = [0]
-                for a, b in zip(row, row[1:]):
-                    l.append(l[-1] + (b - a).length)
-                rows.append(row); st.append([(z, q) for q in l])
-            for i in range(len(rows) - 1):
-                for j in range(len(rows[0]) - 1):
-                    k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
-                    pts = [rows[a][b] for a, b in k]
-                    c = sum(pts, Vector()) / 4
-                    mid = Vector((s * .50, .82 if back else -.86, c.z))
-                    t.quad(pts, "dark", [st[a][b] for a, b in k], c - mid)
-            for z in (.40, .535):
-                y = .82 if back else -.848
-                p = side(y, z)
-                q, r = side(y - .03, z), side(y, z + .03)
-                n = (q - p).cross(r - p); n = n if n.x * s > 0 else -n
-                t.bolt(p + Vector((s * .0235, 0, 0)), n, h=.005)
+        corner_posts(t, s, side, face, "dark")
         # container corner castings at the bottom, a rail under the sheet, the frame on the rim
         cast = [(-.238, EMBED), (-.238, .012), (-.224, .026), (-.080, .026), (-.066, .012), (-.066, EMBED)]
         p = corner_path(front, -.80, .44)
         t.sweep(p if s > 0 else mirror(p), cast, ["dark"] * 5)
         t.sweep([(s * PLANE, .76), (s * PLANE, .905)], cast, ["dark"] * 5)
         t.sweep([(s * PLANE, y) for y in split(-.76, .76, .45)], beam(.236, .300, .014), ["dark"] * 5)
-        top = lambda x, y: hit((s * x, y, 2), (0, 0, -1))
-        ys = split(-.80, .86, .21)
-        prof = ((.478, EMBED), (.478, .008), (.488, .018), (.530, .018), (.540, .008), (.540, EMBED))
-        across = [0.0]
-        for a, b in zip(prof, prof[1:]):
-            across.append(across[-1] + math.dist(a, b))
-        rows = [[top(x, y) + Vector((0, 0, min(o, .002) if y in (ys[0], ys[-1]) else o)) for x, o in prof] for y in ys]
+        rim_rail(t, s, hit, -.80, ("dark",) * 5)
+
+
+def corner_posts(t, s, side, face, area, dy=0.0, zr=None):
+    """Posts on the raised corners of side s; dy moves the front ones, zr = own bottom and top."""
+    # corner posts: the front ones go round the corner, the back ones stay on the side (handle and screen behind)
+    for back in (False, True):
+        pz = [.332, .345, .372, .46, .570, .583] if back else [.332, .345, .372, .40, .43, .465, .50, .535, .570, .583]
+        if zr:
+            pz = [zr[0], zr[0] + .010] + split(zr[0] + .010, zr[1] - .010, .06)[1:-1] + [zr[1] - .010, zr[1]]
+        rows, st = [], []
+        for i, z in enumerate(pz):
+            h = .004 if i in (0, len(pz) - 1) else .024
+            if back:
+                pts = [(side(.755, z), (s, 0), EMBED), (side(.755, z), (s, 0), h * .5), (side(.770, z), (s, 0), h),
+                       (side(.870, z), (s, 0), h), (side(.885, z), (s, 0), h * .5), (side(.885, z), (s, 0), EMBED)]
+            else:
+                pts = [(side(-.790 + dy, z), (s, 0), EMBED), (side(-.790 + dy, z), (s, 0), h * .5), (side(-.805 + dy, z), (s, 0), h), (side(-.848 + dy, z), (s, 0), h),
+                       (side(-.890 + dy, z), (s, -.41), h), (face(.520, z), (s * .41, -1), h), (face(.462, z), (0, -1), h),
+                       (face(.447, z), (0, -1), h * .5), (face(.447, z), (0, -1), EMBED)]
+            row = [p + Vector((*n, 0)) * o for p, n, o in pts]
+            l = [0]
+            for a, b in zip(row, row[1:]):
+                l.append(l[-1] + (b - a).length)
+            rows.append(row); st.append([(z, q) for q in l])
         for i in range(len(rows) - 1):
-            for j in range(5):
+            for j in range(len(rows[0]) - 1):
                 k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
-                out = Vector((s * (j - 2) * (3 if j in (0, 4) else .3), 0, 1 if 0 < j < 4 else 0))
-                t.quad([rows[a][b] for a, b in k], "dark", [(ys[a], across[b]) for a, b in k], out)
+                pts = [rows[a][b] for a, b in k]
+                c = sum(pts, Vector()) / 4
+                mid = Vector((s * .50, .82 if back else -.86 + dy, c.z))
+                t.quad(pts, area, [st[a][b] for a, b in k], c - mid)
+        for z in ((zr[0] + .035, zr[1] - .035) if zr else (.40, .535)):
+            y = .82 if back else -.848 + dy
+            p = side(y, z)
+            q, r = side(y - .03, z), side(y, z + .03)
+            n = (q - p).cross(r - p); n = n if n.x * s > 0 else -n
+            t.bolt(p + Vector((s * .0235, 0, 0)), n, h=.005)
 
 
-for kind, make in (("long", make_long), ("tall", make_tall)):
+def rim_rail(t, s, hit, y0, areas, y1=.86):
+    top = lambda x, y: hit((s * x, y, 2), (0, 0, -1))
+    ys = split(y0, y1, .21)
+    prof = ((.478, EMBED), (.478, .008), (.488, .018), (.530, .018), (.540, .008), (.540, EMBED))
+    across = [0.0]
+    for a, b in zip(prof, prof[1:]):
+        across.append(across[-1] + math.dist(a, b))
+    rows = [[top(x, y) + Vector((0, 0, min(o, .002) if y in (ys[0], ys[-1]) else o)) for x, o in prof] for y in ys]
+    for i in range(len(rows) - 1):
+        for j in range(5):
+            k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            out = Vector((s * (j - 2) * (3 if j in (0, 4) else .3), 0, 1 if 0 < j < 4 else 0))
+            t.quad([rows[a][b] for a, b in k], areas[j], [(ys[a], across[b]) for a, b in k], out)
+
+
+def bar(t, s, side, y0, y1, z0, z1, h, area, bevel=.006):
+    """Bar on the raised side wall, along its longer direction; its ends slope down to the wall."""
+    along_y = y1 - y0 > z1 - z0
+    a0, a1, b0, b1 = (y0, y1, z0, z1) if along_y else (z0, z1, y0, y1)
+    run = [a0, a0 + .006] + split(a0, a1, .4)[1:-1] + [a1 - .006, a1]
+    prof = [(b0, EMBED), (b0, h * .5), (b0 + bevel, h), (b1 - bevel, h), (b1, h * .5), (b1, EMBED)]
+    across = [0.0]
+    for a, b in zip(prof, prof[1:]):
+        across.append(across[-1] + math.dist(a, b))
+    at = lambda a, b, o: side(*((a, b) if along_y else (b, a))) + Vector((s * o, 0, 0))
+    rows = [[at(a, b, min(o, -.002) if a in (a0, a1) else o) for b, o in prof] for a in run]
+    for i in range(len(rows) - 1):
+        for j in range(5):
+            k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            d = (j - 2) * (3 if j in (0, 4) else .3)
+            e = -.3 if i == 0 else .3 if i == len(rows) - 2 else 0
+            out = Vector((s, e, d) if along_y else (s, d, e))
+            t.quad([rows[p][q] for p, q in k], area, [(run[p], across[q]) for p, q in k], out)
+
+
+def medallion(t, s, side, y, z, r=.118):
+    """Blue disc with a silver ring and a raised dollar sign (font Black Ops One, SIL OFL)."""
+    n = 28
+    at = lambda q, a, o: side(y + s * q * math.cos(a), z + q * math.sin(a)) + Vector((s * o, 0, 0))
+    ang = [math.tau * i / n for i in range(n)]
+    for q0, o0, q1, o1 in ((r, EMBED, r, .014), (r, .014, r - .006, .020), (r - .006, .020, r - .018, .020), (r - .018, .020, r - .022, .013)):
+        for i in range(n):
+            a, b = ang[i], ang[(i + 1) % n] or math.tau
+            m = (a + b) / 2
+            radial = 1 if q0 == q1 or o1 > o0 else -1 if o1 < o0 else 0
+            out = Vector((s * (0 if q0 == q1 else 1), radial * s * math.cos(m), radial * math.sin(m)))
+            w = max(abs(q0 - q1) + abs(o0 - o1), .004)
+            t.quad([at(q0, a, o0), at(q0, b, o0), at(q1, b, o1), at(q1, a, o1)], "grey", [(a * r, 0), (b * r, 0), (b * r, w), (a * r, w)], out)
+    q = r - .022
+    t.raw([at(q, a, .013) for a in ang], [(300 + q * math.cos(a) * 240, 841 - q * math.sin(a) * 240) for a in ang], (s, 0, 0))
+    cu = bpy.data.curves.new("dollar", "FONT")
+    cu.body, cu.resolution_u, cu.size = "$", 3, 1
+    cu.font = bpy.data.fonts.load(FONT)
+    ob = bpy.data.objects.new("dollar", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    lo = [min(v.co[i] for v in bm.verts) for i in (0, 1)]; hi = [max(v.co[i] for v in bm.verts) for i in (0, 1)]
+    k = .150 / (hi[1] - lo[1])
+    pt = lambda c, o: side(y + s * (c.x - (lo[0] + hi[0]) / 2) * k, z + (c.y - (lo[1] + hi[1]) / 2) * k) + Vector((s * o, 0, 0))
+    for f in bm.faces:
+        t.raw([pt(v.co, .024) for v in f.verts], [(120 + (v.co.x - lo[0]) * k * 220, 971 + (v.co.y - lo[1]) * k * 220) for v in f.verts], (s, 0, 0))
+    for e in bm.edges:
+        if len(e.link_faces) != 1:
+            continue
+        a, b = (v.co for v in e.verts)
+        c = (a + b) / 2 - e.link_faces[0].calc_center_median()
+        d = Vector((-(b - a).y, (b - a).x)); d = d if d.x * c.x + d.y * c.y > 0 else -d
+        l = (b - a).length * k
+        t.quad([pt(a, EMBED), pt(b, EMBED), pt(b, .024), pt(a, .024)], "grey", [(0, 0), (l, 0), (l, .028), (0, .028)], (0, s * d.x, d.y))
+    bm.free()
+
+
+def make_big(t, hit):
+    front, dy = -1.707, -.727
+    y0, y1, z0, z1, w = -1.44, .70, .385, .640, .034
+    for s in (-1, 1):
+        side = lambda y, z: hit((s * 2, y, z), (-s, 0, 0))
+        face = lambda x, z: hit((s * x, -4, z), (0, 1, 0))
+        corner_posts(t, s, side, face, "grey", dy, (z0 - .008, z1 + .008))
+        # blue frame on the empty raised wall, silver plates in its corners, the medallion in the middle
+        for z in (z0, z1 - w):
+            bar(t, s, side, y0 + .02, y1 - .02, z, z + w, .010, "panel")
+        for y in (y0, y1 - w):
+            bar(t, s, side, y, y + w, z0 + .02, z1 - .02, .010, "panel")
+        c = .062
+        for y in (y0 - .008, y1 + .008 - c):
+            for z in (z0 - .008, z1 + .008 - c):
+                bar(t, s, side, y, y + c + .001, z, z + c, .015, "grey")
+                t.bolt(side(y + c / 2, z + c / 2) + Vector((s * .0145, 0, 0)), Vector((s, 0, 0)), r=.013, h=.005)
+        medallion(t, s, side, (y0 + y1) / 2, (z0 + z1) / 2)
+        cast = [(-.238, EMBED), (-.238, .012), (-.224, .026), (-.080, .026), (-.066, .012), (-.066, EMBED)]
+        p = corner_path(front, -1.527, .44)
+        t.sweep(p if s > 0 else mirror(p), cast, ["grey"] * 5)
+        t.sweep([(s * PLANE, .76), (s * PLANE, .905)], cast, ["grey"] * 5)
+        rim_rail(t, s, hit, -1.51, ("grey", "grey", "panel", "grey", "grey"), .765)
+
+
+for kind, make in (("long", make_long), ("tall", make_tall), ("big", make_big)):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, kind + "_body.blend"))
     body = bpy.data.objects[BODY]
     if body.mode != "OBJECT":

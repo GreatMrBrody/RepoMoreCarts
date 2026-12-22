@@ -11,7 +11,7 @@ namespace BetterCarts
     ///
     /// Surface: the one set in Blender (Principled BSDF of bigBoiiCart.blend, exported by blender/export_material.py
     /// to BigBoiiCartShiny.material). The game material (Standard shader) is cloned and gets _Metallic and _Glossiness
-    /// (smoothness); the albedo is a runtime copy of the game's with the white padding recoloured gold (<see cref="GoldPadding"/>).
+    /// (smoothness). White padding with blue seams and the blue and silver parts: <see cref="CartDressing.ApplyBigBoii"/>.
     /// PhysGrabCart later takes an instance of this material (cartMesh.material) and only changes its emission colour.
     /// "BIG BOII" on the front panel: <see cref="FrontLabel"/>.
     ///
@@ -43,6 +43,7 @@ namespace BetterCarts
                 throw new InvalidOperationException("'Cart Mesh' has no MeshRenderer with a material");
             SetBodyMaterial(renderer);
             Plugin.Log.LogInfo($"{Tag} {FrontLabel.BigBoii.Attach(body.transform, renderer.sharedMaterial)}");
+            Look("Look", () => CartDressing.ApplyBigBoii(body, "BigBoiiCartTrim.bcmesh"));
         }
 
         private void SetBodyMaterial(MeshRenderer renderer)
@@ -61,14 +62,6 @@ namespace BetterCarts
                 material.SetFloat("_Glossiness", smoothness);
                 info += $" smoothness {smoothness:F3}";
             }
-            var mainTex = material.GetTexture("_MainTex");
-            if (mainTex != null)
-            {
-                material.SetTexture("_MainTex", GoldPadding.Make(mainTex));
-                info += $" gold padding (from '{mainTex.name}')";
-            }
-            else
-                Plugin.Log.LogWarning($"{Tag} material has no _MainTex, padding stays white");
             renderer.sharedMaterial = material;
             Plugin.Log.LogInfo($"{Tag} Material '{material.name}' (shader {material.shader.name}):{info}");
         }

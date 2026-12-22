@@ -7,7 +7,7 @@ namespace BetterCarts.Tests
     /// <summary>The embedded gothic assets are complete.</summary>
     public class GothAssetTests
     {
-        private static string Asset(string name)
+        internal static string Asset(string name)
         {
             for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
                 if (File.Exists(Path.Combine(d.FullName, "BetterCarts.csproj")))
@@ -20,6 +20,7 @@ namespace BetterCarts.Tests
         [Theory]
         [InlineData("LongCartTrim.bcmesh", 724)]
         [InlineData("TallCartTrim.bcmesh", 1780)]
+        [InlineData("BigBoiiCartTrim.bcmesh", 2256)]
         [InlineData("MobileGraveBody.bcmesh", 6769)]
         [InlineData("MobileGraveGlass.bcmesh", 88)]
         [InlineData("MobileGraveLidL.bcmesh", 362)]

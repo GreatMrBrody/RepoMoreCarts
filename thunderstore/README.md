@@ -10,7 +10,7 @@ More room for loot. BetterCarts adds four carts to the shop and lets you choose 
 |---|---|---|
 | **TALL C.A.R.T.** | The C.A.R.T. with higher walls: more loot stays inside. | 1.5 × C.A.R.T. |
 | **LONG C.A.R.T.** | The C.A.R.T. made 35 % longer. | 1.5 × C.A.R.T. |
-| **BIG BOII C.A.R.T.** | Long like the LONG, walls like the TALL, shiny with gold padding. | 3 × C.A.R.T. |
+| **BIG BOII C.A.R.T.** | Long like the LONG, walls like the TALL, shiny, with white padding, blue seams and silver corners. | 3 × C.A.R.T. |
 | **MOBILE GRAVE** | A dark gothic Pocket C.A.R.T. (fits in your inventory) with a hatch that swallows monster orbs and keeps their value. Holds $50,000 of orbs by default (configurable). Other loot just rides on top. | 3 × C.A.R.T. |
 
 The LONG and BIG BOII shrink to 75 % while they stand in the shop's extraction zone, so the extraction tube fits

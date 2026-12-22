@@ -14,9 +14,10 @@ $exports = @(
     @('longCart.blend', 'Item Cart Medium/Cart Mesh/GameObject (1)', 'LongCartCables.bcmesh'),
     @('trim\big_body.blend', 'Item Cart Medium/Cart Mesh', 'BigBoiiCartBody.bcmesh'),
     @('bigBoiiCart.blend', 'Item Cart Medium/Cart Mesh/GameObject (1)', 'BigBoiiCartCables.bcmesh'),
-    # extra parts of LONG and TALL (made by trim\build_trim.py from trim\*_body.blend)
+    # extra parts of LONG, TALL and BIG BOII (made by trim\build_trim.py from trim\*_body.blend)
     @('trim\long_trim.blend', 'Cart_Trim', 'LongCartTrim.bcmesh'),
-    @('trim\tall_trim.blend', 'Cart_Trim', 'TallCartTrim.bcmesh')
+    @('trim\tall_trim.blend', 'Cart_Trim', 'TallCartTrim.bcmesh'),
+    @('trim\big_trim.blend', 'Cart_Trim', 'BigBoiiCartTrim.bcmesh')
 )
 foreach ($e in $exports) {
     & $blender --background "$here\$($e[0])" --python "$here\export_cart_mesh.py" -- `
